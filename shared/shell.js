@@ -95,12 +95,23 @@
     document.querySelectorAll("[data-game-ui]").forEach(el => { el.hidden = !show; });
     $("shell").hidden = show;
   }
-  function shellHTML(html) { showGame(false); $("shell").classList.remove("reveal"); $("shell").innerHTML = html; window.scrollTo(0, 0); }
+  function shellHTML(html) { showGame(false); $("shell").classList.remove("reveal"); $("shell").innerHTML = html; noDayNote(false); window.scrollTo(0, 0); }
+  // When no schedule is served for today's year, the game falls back to random puzzles and says so
+  // on screen, so the gap is noticed from the game rather than from the visit counter.
+  function noDayNote(show) {
+    const old = $("noday"); if (old) old.remove();
+    if (!show) return;
+    const p = document.createElement("p");
+    p.id = "noday"; p.className = "status note";
+    p.textContent = "No daily puzzle is set for today yet, so here is a random set. Past puzzles and streaks pick up again once a schedule is in place.";
+    $("shell").insertAdjacentElement("beforebegin", p);
+  }
 
   function startGame(meta) {
     current = meta; shownDay = meta.mode === "daily" ? meta : null;
     history.replaceState(null, "", meta.mode === "daily" ? "?daily=" + meta.iso : "?practice");
     setDailyLine(lineFor(meta), meta.mode === "daily" ? ["past", "random"] : ["today", "past"]);
+    noDayNote(!!meta.noDay);
     if (cfg.timed) return startCard(meta);
     showGame(true);
     busy = true;
@@ -119,6 +130,7 @@
     $("timerToggle").onchange = e => write("timer", e.target.checked);
     $("startBtn").onclick = () => { showGame(true); busy = true; cfg.onStart(meta); window.scrollTo(0, 0); };
     $("startBtn").focus();
+    noDayNote(!!meta.noDay); // the card's draw cleared it
     maybeHelp();
   }
 
@@ -163,7 +175,7 @@
     const t = today();
     loadYear(t.getFullYear()).then(() => {
       const set = setFor(t);
-      if (!set) return startGame({ mode: "practice" });
+      if (!set) return startGame({ mode: "practice", noDay: true }); // no schedule for this year: random puzzles, and a note saying so
       const r = recordOf(set.iso);
       if (r) return showResults(Object.assign({ meta: set, saved: true }, r));
       startGame(set);

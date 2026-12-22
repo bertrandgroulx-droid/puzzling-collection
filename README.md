@@ -119,14 +119,17 @@ any day that is already scheduled.
 ### Once a year: make next year's schedule
 
 In December, run this in the project folder (it needs Node.js) and push the
-result. It writes a `daily-<year>.js` file into every game folder:
+result. It writes a `daily-<year>.js` file into every game folder (2026 and
+2027 are done; next is 2028, in December 2027):
 
 ```
-node tools/make-daily.js 2027
+node tools/make-daily.js 2028
 ```
 
 The tool refuses to overwrite a year that already exists, so past puzzles are
-safe. If a year's file is missing, the game offers random puzzles instead.
+safe. If a year's file is missing, the game opens on random puzzles and says
+so on screen ("No daily puzzle is set for today yet"), and the past list says
+no daily puzzles are set up for the year.
 
 ### After adding puzzles part way through a year
 
@@ -219,8 +222,9 @@ play it: the full flow (`playthrough.js`), screen heights on a small phone
 (`heights.js`), the share icon and link per state (`share.js`,
 `homeshare.js`), the Next game button (`nextgame.js`), the score saved on the
 last puzzle (`savedearly.js`), the home page cards (`home.js`), Snowball
-(`snowball.js`), the two-misses rule (`twomiss.js`) and random play never
-dealing a retired puzzle (`retired.js`). They need Node.js and Playwright
+(`snowball.js`), the two-misses rule (`twomiss.js`), random play never
+dealing a retired puzzle (`retired.js`) and the note shown when a year has
+no schedule (`noday.js`). They need Node.js and Playwright
 with Chromium (`npm install playwright && npx playwright install chromium`).
 Run one with `node tools/tests/playthrough.js`; each prints a line per check
 and ends with "all passed" or the number that failed.
